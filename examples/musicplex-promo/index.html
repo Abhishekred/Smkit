@@ -25,7 +25,7 @@ tl.to('#player .phone',{rotateY:8,rotateZ:2,duration:4.4,ease:'sine.inOut'},5.5)
 tl.fromTo('#player .fill',{width:'30%'},{width:'75%',duration:5,ease:'none'},5);
 tl.to('#player .phone',{scale:1.25,opacity:0,duration:.5,ease:'power2.in'},10.5);
 tl.to('#player .top',{opacity:0,duration:.3},10.7);
-tl.fromTo('.flash',{opacity:.9},{opacity:0,duration:.35,ease:'power2.out'},11);
+tl.fromTo('.flash',{opacity:.9},{opacity:0,duration:.35,ease:'power2.out',immediateRender:false},11);
 tl.fromTo('#beat .top',{scale:.8,opacity:0},{scale:1,opacity:1,duration:.6,ease:'back.out(1.4)'},11);
 tl.fromTo('#beat .rings',{scale:.4,opacity:0},{scale:1.08,opacity:1,duration:1.1,ease:'expo.out'},11);
 document.querySelectorAll('.wave i').forEach((el,i)=>{for(let b=0;b<10;b++){let h=.18+.82*Math.abs(Math.sin(i*.48+b*1.2))*Math.sin(Math.PI*(i+1)/30);tl.fromTo(el,{scaleY:.12},{scaleY:h,duration:.15,ease:'power2.out',immediateRender:false},11+b*.5);tl.to(el,{scaleY:.14,duration:.35,ease:'sine.out'},11+b*.5+.15);}});
