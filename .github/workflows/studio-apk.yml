@@ -24,12 +24,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android SDK
+      - name: Use runner Android SDK
+        shell: bash
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          MANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$MANAGER"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          "$MANAGER" --version
+          missing=()
+          if [[ ! -f "$SDK/platforms/android-35/android.jar" ]]; then missing+=("platforms;android-35"); fi
+          if [[ ! -x "$SDK/build-tools/35.0.0/apksigner" ]]; then missing+=("build-tools;35.0.0"); fi
+          if [[ ! -x "$SDK/build-tools/34.0.0/aapt2" ]]; then missing+=("build-tools;34.0.0"); fi
+          if (( ${#missing[@]} )); then
+            "$MANAGER" --sdk_root="$SDK" "${missing[@]}"
+          fi
+          test -f "$SDK/platforms/android-35/android.jar"
+          test -x "$SDK/build-tools/35.0.0/apksigner"
       - name: Assemble unsigned release
         run: gradle --no-daemon :app:assembleRelease
       - name: Verify unsigned APK
