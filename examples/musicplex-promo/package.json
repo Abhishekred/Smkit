@@ -1,0 +1,14 @@
+{
+  "name": "musicplex-promo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "hyperframes preview",
+    "render": "hyperframes render",
+    "check": "hyperframes check"
+  },
+  "dependencies": {
+    "hyperframes": "0.8.75",
+    "gsap": "3.14.2"
+  }
+}

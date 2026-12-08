@@ -1,0 +1,44 @@
+name: Render MusicPlex promo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/musicplex-promo/**'
+      - '.github/workflows/musicplex-render.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: examples/musicplex-promo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install FFmpeg and animation runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          npm install --no-audit --no-fund
+          mkdir -p assets renders
+          cp node_modules/gsap/dist/gsap.min.js assets/gsap.min.js
+      - name: Audit storyboard
+        run: python3 ../../tools/variety_audit.py STORYBOARD.md
+      - name: Render with HyperFrames
+        run: npm run render -- --quality delivery --player-ready-timeout 180000 --output renders/raw.mp4
+      - name: Add original beat and export vertical MP4
+        run: |
+          python3 music.py
+          ffmpeg -y -i renders/raw.mp4 -i music.wav -map 0:v:0 -map 1:a:0 -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1" -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -t 30 -movflags +faststart renders/MusicPlex-Promo.mp4
+          ffprobe -v error -show_entries stream=width,height,codec_name:format=duration renders/MusicPlex-Promo.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusicPlex-Promo
+          path: examples/musicplex-promo/renders/MusicPlex-Promo.mp4
+          if-no-files-found: error
+          retention-days: 14
