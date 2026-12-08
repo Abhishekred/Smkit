@@ -49,14 +49,14 @@ jobs:
       - name: Verify unsigned APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/PlexStudio-1.0.0-unsigned.apk
-          if "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify dist/PlexStudio-1.0.0-unsigned.apk; then
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/PlexStudio-1.1.0-unsigned.apk
+          if "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify dist/PlexStudio-1.1.0-unsigned.apk; then
             echo "Unexpected signed APK"; exit 1
           fi
-          unzip -t dist/PlexStudio-1.0.0-unsigned.apk
+          unzip -t dist/PlexStudio-1.1.0-unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: PlexStudio-1.0.0-unsigned
-          path: studio-android/dist/PlexStudio-1.0.0-unsigned.apk
+          name: PlexStudio-1.1.0-unsigned
+          path: studio-android/dist/PlexStudio-1.1.0-unsigned.apk
           if-no-files-found: error
           retention-days: 14
